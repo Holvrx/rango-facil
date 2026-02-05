@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rango Fácil — Curitiba</title>
+  <style>
+    :root{
+      --bg:#0b0f17; --text:#e8eefc; --muted:#9bb0d3;
+      --accent:#4da3ff; --accent2:#7c5cff; --radius:18px;
+      --shadow:0 12px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(77,163,255,.22), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(124,92,255,.20), transparent 60%),
+                  var(--bg);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,15,23,.60);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:14px 16px;
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      flex-wrap:wrap;
+    }
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900}
+    .dot{width:12px;height:12px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 70px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .top{padding:16px; margin-top:14px; display:grid; gap:14px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    input, select{
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      color: var(--text);
+      padding:12px 12px;
+      outline:none;
+      min-width: 200px;
+    }
+    input::placeholder{color:rgba(155,176,211,.7)}
+    .btn{
+      padding:12px 14px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:900;
+      cursor:pointer;
+      transition:.2s ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background: rgba(255,255,255,.10)}
+    .btn.primary{
+      border:none;
+      background: linear-gradient(135deg,var(--accent),var(--accent2));
+      box-shadow: 0 10px 24px rgba(77,163,255,.18);
+    }
+    .hint{color:var(--muted);line-height:1.5;margin:0}
+    .status{
+      padding:10px 12px;border-radius:14px;
+      background:rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.08)
+    }
+    .grid{
+      margin-top:14px;
+      display:grid; gap:12px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (max-width: 880px){ .grid{grid-template-columns:1fr} }
+    .item{
+      padding:14px 14px;
+      border-radius: var(--radius);
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
+    }
+    .left b{display:block; font-size:16px; margin-bottom:4px}
+    .meta{color:var(--muted); font-size:13px; line-height:1.4}
+    .badges{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+    .badge{
+      padding:6px 10px;border-radius:999px;
+      background: rgba(77,163,255,.18);
+      border:1px solid rgba(77,163,255,.28);
+      font-weight:900;font-size:12px; white-space:nowrap;
+    }
+    .link{
+      padding:8px 10px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      font-weight:900;font-size:12px;
+    }
+    .link:hover{background:rgba(255,255,255,.10)}
+    footer{
+      margin-top:18px;
+      color:rgba(155,176,211,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:14px;
+      font-size:12px;
+      line-height:1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Rango Fácil <span style="color:var(--muted);font-weight:800">— Curitiba</span></div>
+    <div class="row">
+      <button class="btn" id="useCwbBtn">🧭 Usar centro de Curitiba</button>
+      <button class="btn" id="useMyLocationBtn">📍 Usar minha localização</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card top">
+      <p class="hint">
+        Começa pelo <b>centro de Curitiba</b> e busca restaurantes no raio escolhido. Use o filtro pra achar “pizza”, “japonês”, “hambúrguer”, “café”, “centro”, etc.
+      </p>
+
+      <div class="row">
+        <label class="status" id="locStatus">Base: <b>Centro de Curitiba</b> · <span id="coords"></span></label>
+        <label class="status" id="countStatus">Resultados: <b>0</b></label>
+        <label class="status" id="apiStatus">API: <b>ok</b></label>
+      </div>
+
+      <div class="row">
+        <input id="q" placeholder="Filtrar (nome / cozinha / bairro / rua)" />
+        <select id="radius">
+          <option value="700">Raio: 700 m</option>
+          <option value="1000">Raio: 1 km</option>
+          <option value="1500" selected>Raio: 1.5 km</option>
+          <option value="2000">Raio: 2 km</option>
+          <option value="3000">Raio: 3 km</option>
+          <option value="5000">Raio: 5 km</option>
+        </select>
+        <select id="sort">
+          <option value="distance" selected>Ordenar: distância</option>
+          <option value="name">Ordenar: nome</option>
+        </select>
+        <button class="btn primary" id="searchBtn">🔎 Buscar</button>
+        <button class="btn" id="clearBtn">Limpar</button>
+      </div>
+    </div>
+
+    <div class="grid" id="results"></div>
+
+    <footer>
+      Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns restaurantes podem não ter cozinha/endereço cadastrados.<br/>
+      Se você quiser, eu adiciono: <b>chips por categoria</b> (pizza/japa/café), <b>mapa embutido</b> e <b>busca por bairro</b> com geocoding.
+    </footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Centro aproximado de Curitiba (região central)
+    let base = { name: "Centro de Curitiba", lat: -25.4284, lon: -49.2733 };
+
+    let rawResults = [];
+
+    function setLocStatus() {
+      $("locStatus").innerHTML = `Base: <b>${base.name}</b> · <span id="coords"></span>`;
+      $("coords").textContent = `${base.lat.toFixed(5)}, ${base.lon.toFixed(5)}`;
+    }
+
+    function setCountStatus(n) {
+      $("countStatus").innerHTML = `Resultados: <b>${n}</b>`;
+    }
+
+    function setApiStatus(ok, msg="ok") {
+      $("apiStatus").innerHTML = `API: <b>${msg}</b>`;
+      $("apiStatus").style.borderColor = ok ? "rgba(255,255,255,.08)" : "rgba(255,100,100,.35)";
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistance(m) {
+      if (!Number.isFinite(m)) return "";
+      if (m < 1000) return `${Math.round(m)} m`;
+      return `${(m/1000).toFixed(1)} km`;
+    }
+
+    function escapeHtml(s) {
+      return (s ?? "").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function buildAddress(tags) {
+      const parts = [];
+      const street = tags["addr:street"];
+      const housenumber = tags["addr:housenumber"];
+      const suburb = tags["addr:suburb"];
+      const city = tags["addr:city"];
+      const state = tags["addr:state"];
+      if (street) parts.push(street + (housenumber ? `, ${housenumber}` : ""));
+      if (suburb) parts.push(suburb);
+      if (city) parts.push(city);
+      if (state) parts.push(state);
+      return parts.join(" • ");
+    }
+
+    function googleMapsLink(lat, lon, name) {
+      const q = encodeURIComponent(name ? `${name} @${lat},${lon}` : `${lat},${lon}`);
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    }
+
+    function normalizeCuisine(cuisine) {
+      // OSM costuma vir tipo "pizza;burger" — deixa mais “humano”
+      return cuisine ? cuisine.replaceAll(";", ", ") : "";
+    }
+
+    async function getMyLocation() {
+      if (!navigator.geolocation) {
+        alert("Seu navegador não suporta geolocalização.");
+        return false;
+      }
+
+      $("useMyLocationBtn").textContent = "📍 Pegando localização...";
+      $("useMyLocationBtn").disabled = true;
+
+      const ok = await new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            base = {
+              name: "Minha localização",
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude
+            };
+            resolve(true);
+          },
+          (err) => {
+            console.error(err);
+            alert("Não consegui pegar sua localização. Verifique a permissão do navegador.");
+            resolve(false);
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+        );
+      });
+
+      $("useMyLocationBtn").textContent = "📍 Usar minha localização";
+      $("useMyLocationBtn").disabled = false;
+
+      if (ok) setLocStatus();
+      return ok;
+    }
+
+    async function fetchRestaurants(radiusMeters) {
+      // Overpass QL: amenity=restaurant (puro buscador de “restaurante”)
+      // Se quiser incluir bares/lanchonetes/cafés depois, eu amplio.
+      const query = `
+        [out:json][timeout:25];
+        (
+          node["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
+          way["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
+          relation["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
+        );
+        out center tags;
+      `.trim();
+
+      const res = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: query
+      });
+
+      if (!res.ok) throw new Error("Falha ao consultar o Overpass API.");
+
+      const data = await res.json();
+
+      return (data.elements || []).map(el => {
+        const lat = el.lat ?? el.center?.lat;
+        const lon = el.lon ?? el.center?.lon;
+        const tags = el.tags || {};
+        const name = tags.name || "Restaurante (sem nome no mapa)";
+        const cuisine = normalizeCuisine(tags.cuisine || "");
+        const addr = buildAddress(tags);
+        const dist = (lat && lon) ? haversineMeters(base.lat, base.lon, lat, lon) : Infinity;
+
+        return {
+          id: `${el.type}/${el.id}`,
+          lat, lon, tags,
+          name, cuisine, addr,
+          dist
+        };
+      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+    }
+
+    function render(list) {
+      const q = $("q").value.trim().toLowerCase();
+      const sort = $("sort").value;
+
+      let filtered = list;
+
+      if (q) {
+        filtered = filtered.filter(x => {
+          const hay = `${x.name} ${x.cuisine} ${x.addr}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      if (sort === "name") {
+        filtered = filtered.slice().sort((a,b) => a.name.localeCompare(b.name, "pt-BR"));
+      } else {
+        filtered = filtered.slice().sort((a,b) => a.dist - b.dist);
+      }
+
+      setCountStatus(filtered.length);
+
+      const html = filtered.map(x => {
+        const name = escapeHtml(x.name);
+        const cuisine = x.cuisine ? `🍽️ ${escapeHtml(x.cuisine)}` : "🍽️ Cozinha não informada";
+        const addr = x.addr ? `📍 ${escapeHtml(x.addr)}` : "📍 Endereço não informado";
+        const dist = formatDistance(x.dist);
+        const maps = googleMapsLink(x.lat, x.lon, x.name);
+
+        return `
+          <div class="item">
+            <div class="left">
+              <b>${name}</b>
+              <div class="meta">${cuisine}</div>
+              <div class="meta">${addr}</div>
+            </div>
+            <div class="badges">
+              <div class="badge">${dist}</div>
+              <a class="link" href="${maps}" target="_blank" rel="noreferrer">Abrir no Maps</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      $("results").innerHTML = html || `
+        <div class="card" style="padding:16px">
+          <p class="hint" style="margin:0">
+            Nada por aqui ainda. Clique em <b>Buscar</b> (ou mude o raio). Dica: tente “pizza”, “japonês”, “centro”, “batel”…
+          </p>
+        </div>
+      `;
+    }
+
+    async function search() {
+      try {
+        setApiStatus(true, "ok");
+        $("searchBtn").textContent = "Buscando...";
+        $("searchBtn").disabled = true;
+
+        const radiusMeters = Number($("radius").value) || 1500;
+
+        rawResults = await fetchRestaurants(radiusMeters);
+        render(rawResults);
+      } catch (e) {
+        console.error(e);
+        setApiStatus(false, "erro");
+        alert(e?.message || "Erro ao buscar restaurantes.");
+      } finally {
+        $("searchBtn").textContent = "🔎 Buscar";
+        $("searchBtn").disabled = false;
+      }
+    }
+
+    // Events
+    $("useCwbBtn").addEventListener("click", () => {
+      base = { name: "Centro de Curitiba", lat: -25.4284, lon: -49.2733 };
+      setLocStatus();
+      rawResults = [];
+      setCountStatus(0);
+      $("results").innerHTML = "";
+    });
+
+    $("useMyLocationBtn").addEventListener("click", async () => {
+      const ok = await getMyLocation();
+      if (ok) {
+        rawResults = [];
+        setCountStatus(0);
+        $("results").innerHTML = "";
+      }
+    });
+
+    $("searchBtn").addEventListener("click", search);
+
+    $("clearBtn").addEventListener("click", () => {
+      $("q").value = "";
+      $("radius").value = "1500";
+      $("sort").value = "distance";
+      rawResults = [];
+      setCountStatus(0);
+      $("results").innerHTML = "";
+    });
+
+    $("q").addEventListener("input", () => render(rawResults));
+
+    // Init
+    setLocStatus();
+    setCountStatus(0);
+    render([]);
+  </script>
+</body>
+</html>
