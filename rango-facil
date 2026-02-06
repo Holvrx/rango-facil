@@ -3,35 +3,62 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Rango Fácil — Curitiba</title>
+  <title>RangoRadar — Restaurantes próximos</title>
   <style>
     :root{
-      --bg:#0b0f17; --text:#e8eefc; --muted:#9bb0d3;
-      --accent:#4da3ff; --accent2:#7c5cff; --radius:18px;
-      --shadow:0 12px 40px rgba(0,0,0,.35);
+      --bg:#050510; --text:#e9f0ff; --muted:#b2c3e0;
+      --accent:#12c6ff; --accent2:#7b36ff; --accent3:#2a7dff;
+      --radius:18px;
+      --shadow:0 12px 40px rgba(0,0,0,.45);
+      --surface: rgba(10,16,32,.78);
+      --surface-strong: rgba(10,16,32,.9);
     }
     *{box-sizing:border-box}
     body{
       margin:0; color:var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      background: radial-gradient(1200px 600px at 20% 10%, rgba(77,163,255,.22), transparent 60%),
-                  radial-gradient(900px 500px at 80% 20%, rgba(124,92,255,.20), transparent 60%),
+      background: radial-gradient(1100px 540px at 15% 15%, rgba(18,198,255,.18), transparent 60%),
+                  radial-gradient(900px 520px at 80% 20%, rgba(123,54,255,.22), transparent 60%),
+                  radial-gradient(700px 420px at 70% 80%, rgba(42,125,255,.18), transparent 55%),
                   var(--bg);
     }
     header{
       position:sticky; top:0; z-index:10;
       backdrop-filter: blur(10px);
-      background: rgba(11,15,23,.60);
-      border-bottom:1px solid rgba(255,255,255,.08);
+      background: rgba(5,5,16,.82);
+      border-bottom:1px solid rgba(255,255,255,.10);
       padding:14px 16px;
       display:flex; justify-content:space-between; align-items:center; gap:12px;
       flex-wrap:wrap;
     }
-    .brand{display:flex;align-items:center;gap:10px;font-weight:900}
-    .dot{width:12px;height:12px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+    .brand{display:flex;align-items:center;gap:14px;font-weight:900}
+    .logo{
+      width:56px;height:56px;border-radius:16px;
+      display:grid;place-items:center;
+      background: radial-gradient(circle at 30% 30%, rgba(18,198,255,.45), rgba(5,5,16,.9));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 30px rgba(18,198,255,.12);
+    }
+    .brand-name{
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.2px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-sub{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.3px;
+      margin-top:2px;
+    }
     .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 70px}
     .card{
-      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
       border:1px solid rgba(255,255,255,.08);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -39,7 +66,7 @@
     .top{padding:16px; margin-top:14px; display:grid; gap:14px}
     .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
     input, select{
-      background: rgba(0,0,0,.22);
+      background: rgba(5,5,16,.7);
       border:1px solid rgba(255,255,255,.10);
       border-radius: 14px;
       color: var(--text);
@@ -51,7 +78,7 @@
     .btn{
       padding:12px 14px;border-radius:14px;
       border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.06);
+      background: rgba(5,5,16,.7);
       color:var(--text);
       font-weight:900;
       cursor:pointer;
@@ -62,12 +89,12 @@
     .btn.primary{
       border:none;
       background: linear-gradient(135deg,var(--accent),var(--accent2));
-      box-shadow: 0 10px 24px rgba(77,163,255,.18);
+      box-shadow: 0 10px 24px rgba(18,198,255,.2);
     }
     .hint{color:var(--muted);line-height:1.5;margin:0}
     .status{
       padding:10px 12px;border-radius:14px;
-      background:rgba(0,0,0,.25);
+      background:rgba(5,5,16,.75);
       border:1px solid rgba(255,255,255,.08)
     }
     .grid{
@@ -79,7 +106,7 @@
     .item{
       padding:14px 14px;
       border-radius: var(--radius);
-      background: rgba(0,0,0,.18);
+      background: rgba(5,5,16,.75);
       border:1px solid rgba(255,255,255,.08);
       display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
     }
@@ -88,8 +115,8 @@
     .badges{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
     .badge{
       padding:6px 10px;border-radius:999px;
-      background: rgba(77,163,255,.18);
-      border:1px solid rgba(77,163,255,.28);
+      background: rgba(18,198,255,.18);
+      border:1px solid rgba(18,198,255,.28);
       font-weight:900;font-size:12px; white-space:nowrap;
     }
     .link{
@@ -111,9 +138,35 @@
 </head>
 <body>
   <header>
-    <div class="brand"><span class="dot"></span> Rango Fácil <span style="color:var(--muted);font-weight:800">— Curitiba</span></div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ring" x1="14" y1="18" x2="86" y2="78" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#12C6FF"/>
+              <stop offset="1" stop-color="#7B36FF"/>
+            </linearGradient>
+            <linearGradient id="pulse" x1="48" y1="8" x2="48" y2="88" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#2A7DFF"/>
+              <stop offset="1" stop-color="#7B36FF"/>
+            </linearGradient>
+          </defs>
+          <circle cx="48" cy="48" r="32" stroke="url(#ring)" stroke-width="4" opacity=".65"/>
+          <circle cx="48" cy="48" r="24" stroke="url(#ring)" stroke-width="4" opacity=".5"/>
+          <circle cx="48" cy="48" r="16" stroke="url(#ring)" stroke-width="4" opacity=".45"/>
+          <path d="M47.8 24c2.4 0 4.3 1.9 4.3 4.2v30.5a7.5 7.5 0 0 1-15 0V28.2c0-2.3 1.9-4.2 4.3-4.2h6.4Z" fill="url(#pulse)"/>
+          <circle cx="48" cy="64" r="10" fill="url(#pulse)"/>
+          <path d="M70 26l12-12" stroke="#12C6FF" stroke-width="4" stroke-linecap="round"/>
+          <path d="M70 26l10 2" stroke="#7B36FF" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">RangoRadar</span>
+        <span class="brand-sub">restaurantes próximos</span>
+      </div>
+    </div>
     <div class="row">
-      <button class="btn" id="useCwbBtn">🧭 Usar centro de Curitiba</button>
+      <button class="btn" id="useCwbBtn">🧭 Usar base de exemplo</button>
       <button class="btn" id="useMyLocationBtn">📍 Usar minha localização</button>
     </div>
   </header>
@@ -121,17 +174,36 @@
   <main class="wrap">
     <div class="card top">
       <p class="hint">
-        Começa pelo <b>centro de Curitiba</b> e busca restaurantes no raio escolhido. Use o filtro pra achar “pizza”, “japonês”, “hambúrguer”, “café”, “centro”, etc.
+        Encontre lugares perto de você e filtre por <b>preço</b>, <b>segmento</b> e <b>distância</b>.
+        Use a base de exemplo ou sua localização para começar.
       </p>
 
       <div class="row">
-        <label class="status" id="locStatus">Base: <b>Centro de Curitiba</b> · <span id="coords"></span></label>
+        <label class="status" id="locStatus">Base: <b>Curitiba (exemplo)</b> · <span id="coords"></span></label>
         <label class="status" id="countStatus">Resultados: <b>0</b></label>
         <label class="status" id="apiStatus">API: <b>ok</b></label>
       </div>
 
       <div class="row">
         <input id="q" placeholder="Filtrar (nome / cozinha / bairro / rua)" />
+        <select id="segment">
+          <option value="all" selected>Segmento: todos</option>
+          <option value="Pizza">Pizza</option>
+          <option value="Japonesa">Japonesa</option>
+          <option value="Hambúrguer">Hambúrguer</option>
+          <option value="Italiana">Italiana</option>
+          <option value="Brasileira">Brasileira</option>
+          <option value="Árabe">Árabe</option>
+          <option value="Café & Padaria">Café & Padaria</option>
+          <option value="Vegetariana">Vegetariana</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <select id="price">
+          <option value="all" selected>Preço: todos</option>
+          <option value="$">Barato ($)</option>
+          <option value="$$">Intermediário ($$)</option>
+          <option value="$$$">Premium ($$$)</option>
+        </select>
         <select id="radius">
           <option value="700">Raio: 700 m</option>
           <option value="1000">Raio: 1 km</option>
@@ -144,6 +216,10 @@
           <option value="distance" selected>Ordenar: distância</option>
           <option value="name">Ordenar: nome</option>
         </select>
+        <label class="status" style="display:flex;gap:8px;align-items:center">
+          <input id="autoSearch" type="checkbox" checked style="min-width:auto" />
+          Buscar ao iniciar
+        </label>
         <button class="btn primary" id="searchBtn">🔎 Buscar</button>
         <button class="btn" id="clearBtn">Limpar</button>
       </div>
@@ -152,16 +228,16 @@
     <div class="grid" id="results"></div>
 
     <footer>
-      Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns restaurantes podem não ter cozinha/endereço cadastrados.<br/>
-      Se você quiser, eu adiciono: <b>chips por categoria</b> (pizza/japa/café), <b>mapa embutido</b> e <b>busca por bairro</b> com geocoding.
+      Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns lugares podem não ter cozinha/endereço cadastrados.<br/>
+      O filtro de preço é uma <b>estimativa</b>.
     </footer>
   </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
 
-    // Centro aproximado de Curitiba (região central)
-    let base = { name: "Centro de Curitiba", lat: -25.4284, lon: -49.2733 };
+    // Base de exemplo (região central de Curitiba)
+    let base = { name: "Curitiba (exemplo)", lat: -25.4284, lon: -49.2733 };
 
     let rawResults = [];
 
@@ -231,6 +307,42 @@
       return cuisine ? cuisine.replaceAll(";", ", ") : "";
     }
 
+    function detectSegment(tags, cuisine) {
+      const text = `${cuisine || ""} ${tags["name"] || ""}`.toLowerCase();
+      if (text.includes("pizza")) return "Pizza";
+      if (text.includes("japa") || text.includes("japon") || text.includes("sushi")) return "Japonesa";
+      if (text.includes("burger") || text.includes("hamb")) return "Hambúrguer";
+      if (text.includes("ital")) return "Italiana";
+      if (text.includes("brasil") || text.includes("churrasc") || text.includes("feijo")) return "Brasileira";
+      if (text.includes("arab") || text.includes("shawarma") || text.includes("kebab")) return "Árabe";
+      if (text.includes("cafe") || text.includes("padaria") || text.includes("bakery")) return "Café & Padaria";
+      if (text.includes("veg") || text.includes("plant")) return "Vegetariana";
+      return "Outros";
+    }
+
+    function parsePriceTag(tags) {
+      const raw = tags["price:range"] || tags["price"] || tags["price_range"] || "";
+      const normalized = raw.toString().trim();
+      if (!normalized) return "";
+      if (normalized.includes("€€€") || normalized.includes("$$$")) return "$$$";
+      if (normalized.includes("€€") || normalized.includes("$$")) return "$$";
+      if (normalized.includes("€") || normalized.includes("$")) return "$";
+      return "";
+    }
+
+    function estimatePrice(tags, cuisine, name) {
+      const tagged = parsePriceTag(tags);
+      if (tagged) return tagged;
+      const text = `${cuisine || ""} ${name || ""}`.toLowerCase();
+      if (text.includes("gourmet") || text.includes("steak") || text.includes("premium") || text.includes("bistrô")) {
+        return "$$$";
+      }
+      if (text.includes("burger") || text.includes("pizza") || text.includes("japon") || text.includes("sushi")) {
+        return "$$";
+      }
+      return "$";
+    }
+
     async function getMyLocation() {
       if (!navigator.geolocation) {
         alert("Seu navegador não suporta geolocalização.");
@@ -266,50 +378,73 @@
       return ok;
     }
 
+    const OVERPASS_ENDPOINTS = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.nchc.org.tw/api/interpreter"
+    ];
+
     async function fetchRestaurants(radiusMeters) {
-      // Overpass QL: amenity=restaurant (puro buscador de “restaurante”)
-      // Se quiser incluir bares/lanchonetes/cafés depois, eu amplio.
+      // Overpass QL: restaurantes + cafés + lanchonetes (beta mais completa)
+      const amenities = ["restaurant", "fast_food", "cafe"];
+      const blocks = amenities.map((amenity) => `
+          node["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+          way["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+          relation["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+      `).join("");
       const query = `
         [out:json][timeout:25];
         (
-          node["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
-          way["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
-          relation["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
+          ${blocks}
         );
         out center tags;
       `.trim();
 
-      const res = await fetch("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: query
-      });
+      let lastError;
+      for (const endpoint of OVERPASS_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: query
+          });
 
-      if (!res.ok) throw new Error("Falha ao consultar o Overpass API.");
+          if (!res.ok) throw new Error(`Falha ao consultar o Overpass API (${res.status}).`);
 
-      const data = await res.json();
+          const data = await res.json();
+          return (data.elements || []).map(el => {
+            const lat = el.lat ?? el.center?.lat;
+            const lon = el.lon ?? el.center?.lon;
+            const tags = el.tags || {};
+            const name = tags.name || "Restaurante (sem nome no mapa)";
+            const cuisine = normalizeCuisine(tags.cuisine || "");
+            const addr = buildAddress(tags);
+            const dist = (lat && lon) ? haversineMeters(base.lat, base.lon, lat, lon) : Infinity;
+            const segment = detectSegment(tags, cuisine);
+            const price = estimatePrice(tags, cuisine, name);
 
-      return (data.elements || []).map(el => {
-        const lat = el.lat ?? el.center?.lat;
-        const lon = el.lon ?? el.center?.lon;
-        const tags = el.tags || {};
-        const name = tags.name || "Restaurante (sem nome no mapa)";
-        const cuisine = normalizeCuisine(tags.cuisine || "");
-        const addr = buildAddress(tags);
-        const dist = (lat && lon) ? haversineMeters(base.lat, base.lon, lat, lon) : Infinity;
+            return {
+              id: `${el.type}/${el.id}`,
+              lat, lon, tags,
+              name, cuisine, addr,
+              dist,
+              segment,
+              price
+            };
+          }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+        } catch (error) {
+          lastError = error;
+        }
+      }
 
-        return {
-          id: `${el.type}/${el.id}`,
-          lat, lon, tags,
-          name, cuisine, addr,
-          dist
-        };
-      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+      throw lastError || new Error("Falha ao consultar o Overpass API.");
     }
 
     function render(list) {
       const q = $("q").value.trim().toLowerCase();
       const sort = $("sort").value;
+      const segment = $("segment").value;
+      const price = $("price").value;
 
       let filtered = list;
 
@@ -318,6 +453,14 @@
           const hay = `${x.name} ${x.cuisine} ${x.addr}`.toLowerCase();
           return hay.includes(q);
         });
+      }
+
+      if (segment !== "all") {
+        filtered = filtered.filter(x => x.segment === segment);
+      }
+
+      if (price !== "all") {
+        filtered = filtered.filter(x => x.price === price);
       }
 
       if (sort === "name") {
@@ -334,12 +477,15 @@
         const addr = x.addr ? `📍 ${escapeHtml(x.addr)}` : "📍 Endereço não informado";
         const dist = formatDistance(x.dist);
         const maps = googleMapsLink(x.lat, x.lon, x.name);
+        const segment = `🏷️ ${escapeHtml(x.segment)}`;
+        const price = `💸 ${escapeHtml(x.price)}`;
 
         return `
           <div class="item">
             <div class="left">
               <b>${name}</b>
               <div class="meta">${cuisine}</div>
+              <div class="meta">${segment} • ${price}</div>
               <div class="meta">${addr}</div>
             </div>
             <div class="badges">
@@ -353,7 +499,7 @@
       $("results").innerHTML = html || `
         <div class="card" style="padding:16px">
           <p class="hint" style="margin:0">
-            Nada por aqui ainda. Clique em <b>Buscar</b> (ou mude o raio). Dica: tente “pizza”, “japonês”, “centro”, “batel”…
+            Nada por aqui ainda. Clique em <b>Buscar</b> (ou mude o raio). Dica: tente “pizza”, “japonês”, “hambúrguer”…
           </p>
         </div>
       `;
@@ -381,7 +527,7 @@
 
     // Events
     $("useCwbBtn").addEventListener("click", () => {
-      base = { name: "Centro de Curitiba", lat: -25.4284, lon: -49.2733 };
+      base = { name: "Curitiba (exemplo)", lat: -25.4284, lon: -49.2733 };
       setLocStatus();
       rawResults = [];
       setCountStatus(0);
@@ -401,6 +547,8 @@
 
     $("clearBtn").addEventListener("click", () => {
       $("q").value = "";
+      $("segment").value = "all";
+      $("price").value = "all";
       $("radius").value = "1500";
       $("sort").value = "distance";
       rawResults = [];
@@ -409,11 +557,18 @@
     });
 
     $("q").addEventListener("input", () => render(rawResults));
+    $("segment").addEventListener("change", () => render(rawResults));
+    $("price").addEventListener("change", () => render(rawResults));
+    $("radius").addEventListener("change", () => render(rawResults));
+    $("sort").addEventListener("change", () => render(rawResults));
 
     // Init
     setLocStatus();
     setCountStatus(0);
     render([]);
+    if ($("autoSearch").checked) {
+      search();
+    }
   </script>
 </body>
 </html>
