@@ -174,7 +174,7 @@
   <main class="wrap">
     <div class="card top">
       <p class="hint">
-        O RangoRadar busca restaurantes perto de você e permite filtrar por <b>preço</b>, <b>segmento</b> e <b>distância</b>.
+        O RangoRadar busca restaurantes, cafés e lanchonetes perto de você e permite filtrar por <b>preço</b>, <b>segmento</b> e <b>distância</b>.
         Comece pela base de exemplo ou use sua localização para ver opções reais da sua região.
       </p>
 
@@ -228,7 +228,7 @@
     <div class="grid" id="results"></div>
 
     <footer>
-      Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns restaurantes podem não ter cozinha/endereço cadastrados.<br/>
+      Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns lugares podem não ter cozinha/endereço cadastrados.<br/>
       O filtro de preço é uma <b>estimativa</b> baseada em tags públicas e palavras-chave. Posso integrar avaliações reais ou faixas de preço oficiais.
     </footer>
   </main>
@@ -378,49 +378,66 @@
       return ok;
     }
 
+    const OVERPASS_ENDPOINTS = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.nchc.org.tw/api/interpreter"
+    ];
+
     async function fetchRestaurants(radiusMeters) {
-      // Overpass QL: amenity=restaurant (puro buscador de “restaurante”)
-      // Se quiser incluir bares/lanchonetes/cafés depois, eu amplio.
+      // Overpass QL: restaurantes + cafés + lanchonetes (beta mais completa)
+      const amenities = ["restaurant", "fast_food", "cafe"];
+      const blocks = amenities.map((amenity) => `
+          node["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+          way["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+          relation["amenity"="${amenity}"](around:${radiusMeters},${base.lat},${base.lon});
+      `).join("");
       const query = `
         [out:json][timeout:25];
         (
-          node["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
-          way["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
-          relation["amenity"="restaurant"](around:${radiusMeters},${base.lat},${base.lon});
+          ${blocks}
         );
         out center tags;
       `.trim();
 
-      const res = await fetch("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: query
-      });
+      let lastError;
+      for (const endpoint of OVERPASS_ENDPOINTS) {
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: query
+          });
 
-      if (!res.ok) throw new Error("Falha ao consultar o Overpass API.");
+          if (!res.ok) throw new Error(`Falha ao consultar o Overpass API (${res.status}).`);
 
-      const data = await res.json();
+          const data = await res.json();
+          return (data.elements || []).map(el => {
+            const lat = el.lat ?? el.center?.lat;
+            const lon = el.lon ?? el.center?.lon;
+            const tags = el.tags || {};
+            const name = tags.name || "Restaurante (sem nome no mapa)";
+            const cuisine = normalizeCuisine(tags.cuisine || "");
+            const addr = buildAddress(tags);
+            const dist = (lat && lon) ? haversineMeters(base.lat, base.lon, lat, lon) : Infinity;
+            const segment = detectSegment(tags, cuisine);
+            const price = estimatePrice(tags, cuisine, name);
 
-      return (data.elements || []).map(el => {
-        const lat = el.lat ?? el.center?.lat;
-        const lon = el.lon ?? el.center?.lon;
-        const tags = el.tags || {};
-        const name = tags.name || "Restaurante (sem nome no mapa)";
-        const cuisine = normalizeCuisine(tags.cuisine || "");
-        const addr = buildAddress(tags);
-        const dist = (lat && lon) ? haversineMeters(base.lat, base.lon, lat, lon) : Infinity;
-        const segment = detectSegment(tags, cuisine);
-        const price = estimatePrice(tags, cuisine, name);
+            return {
+              id: `${el.type}/${el.id}`,
+              lat, lon, tags,
+              name, cuisine, addr,
+              dist,
+              segment,
+              price
+            };
+          }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+        } catch (error) {
+          lastError = error;
+        }
+      }
 
-        return {
-          id: `${el.type}/${el.id}`,
-          lat, lon, tags,
-          name, cuisine, addr,
-          dist,
-          segment,
-          price
-        };
-      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+      throw lastError || new Error("Falha ao consultar o Overpass API.");
     }
 
     function render(list) {
