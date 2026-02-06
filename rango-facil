@@ -174,8 +174,8 @@
   <main class="wrap">
     <div class="card top">
       <p class="hint">
-        O RangoRadar busca restaurantes, cafés e lanchonetes perto de você e permite filtrar por <b>preço</b>, <b>segmento</b> e <b>distância</b>.
-        Comece pela base de exemplo ou use sua localização para ver opções reais da sua região.
+        Encontre lugares perto de você e filtre por <b>preço</b>, <b>segmento</b> e <b>distância</b>.
+        Use a base de exemplo ou sua localização para começar.
       </p>
 
       <div class="row">
@@ -229,7 +229,7 @@
 
     <footer>
       Fonte dos lugares: OpenStreetMap (via Overpass API). Alguns lugares podem não ter cozinha/endereço cadastrados.<br/>
-      O filtro de preço é uma <b>estimativa</b> baseada em tags públicas e palavras-chave. Posso integrar avaliações reais ou faixas de preço oficiais.
+      O filtro de preço é uma <b>estimativa</b>.
     </footer>
   </main>
 
